@@ -1,0 +1,12 @@
+import std;
+import doc_dtd from "..";
+fn main() {
+    let src = "<?xml version='1.0'?><!DOCTYPE feed [<!--c--><!ELEMENT feed (title,(item|entry)*)><!ELEMENT title (#PCDATA)><!ENTITY logo 'a&amp;b'>]><feed><title>茶&amp;水</title></feed>";
+    var out: doc_dtd::Declaration[>..] = []; var off = 0;
+    assert(doc_dtd::read_declarations(src, 4, out, off) == 0 && out.len == 3 && src[out[0].body..out[0].stop] == "(title,(item|entry)*)" && out[2].kind == 2 && src[out[2].body..out[2].stop] == "a&amp;b");
+    assert(doc_dtd::dtd_diagnostic(doc_dtd::read_declarations("<!DOCTYPE a SYSTEM 'file'><a/>", 2, out, off)) == "unsupported DTD construct");
+    assert(doc_dtd::read_declarations("<!DOCTYPE a><a></b>", 2, out, off) == 2 && off == 15);
+    assert(doc_dtd::read_declarations("<!DOCTYPE a [<!ELEMENT a (x|b,c)>]><a/>", 2, out, off) == 1);
+    assert(doc_dtd::read_declarations("", 2, out, off) == 1 && out.len == 3);
+    var other: doc_dtd::Declaration[>..] = []; assert(doc_dtd::read_declarations(src, 4, other, off) == 0 && other[1].name == out[1].name); print("E2E OK");
+}
