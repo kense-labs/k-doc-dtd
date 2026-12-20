@@ -8,5 +8,10 @@ fn main() {
     assert(doc_dtd::read_declarations("<!DOCTYPE a><a></b>", 2, out, off) == 2 && off == 15);
     assert(doc_dtd::read_declarations("<!DOCTYPE a [<!ELEMENT a (x|b,c)>]><a/>", 2, out, off) == 1);
     assert(doc_dtd::read_declarations("", 2, out, off) == 1 && out.len == 3);
+    var d2: doc_dtd::Declaration[>..] = [];
+    assert(doc_dtd::read_declarations("<?xml version='1.0'?><!DOCTYPE a [<!ELEMENT a (#PCDATA)>]><!--c--><?pi x?><a k='1' m='2'>&#x41;&#65;<![CDATA[😀]]></a>", 4, d2, off) == 0);
+    assert(doc_dtd::read_declarations("<!DOCTYPE a><a>&bad;</a>", 4, d2, off) == 4);
+    assert(doc_dtd::read_declarations("<!DOCTYPE a><a>\xff</a>", 4, d2, off) != 0);
+    for rc in 10 { assert(doc_dtd::dtd_diagnostic(rc).len > 0); }
     var other: doc_dtd::Declaration[>..] = []; assert(doc_dtd::read_declarations(src, 4, other, off) == 0 && other[1].name == out[1].name); print("E2E OK");
 }

@@ -48,7 +48,7 @@ fn decode(s: const u8[:], p: i64&, quote: u8, out: u8[>..]&) -> bool {
 }
 fn parse(s: const u8[:], limit: i64, nodes: Node[>..]&, attrs: Attr[>..]&, events: Event[>..]&, data: u8[>..]&, p: i64&) -> i64 {
     nodes.clear(); attrs.clear(); events.clear(); data.clear(); p = 0;
-    var decoder = text_utf8::Decoder { .. }; if !text_utf8::feed(decoder, s) || !text_utf8::finish(decoder) { p = text_utf8::offset(decoder); return 4; }
+    if !text_utf8::valid(s) { return 4; }
     for c, i in s { if (c < 32 && !space(c)) || (c == 239 && i + 2 < s.len && s[i + 1] == 191 && s[i + 2] >= 190) { p = i; return 4; } }
     var parent = -1; var depth = 0;
     if starts_with(s, "\xef\xbb\xbf") { p = 3; }
