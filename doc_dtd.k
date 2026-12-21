@@ -3,7 +3,7 @@ import std;
 import .internal.markup;
 import .internal.text_utf8;
 struct Declaration { kind: i64, name: i64, end_name: i64, body: i64, stop: i64 }
-fn dtd_diagnostic(rc: i64) -> const u8[:] { if rc == 6 { return "duplicate declaration"; } if rc == 7 { return "unsupported DTD construct"; } if rc == 8 { return "doctype root mismatch"; } return markup::message(rc); }
+inline fn dtd_diagnostic(rc: i64) -> const u8[:] { if rc == 6 { return "duplicate declaration"; } if rc == 7 { return "unsupported DTD construct"; } if rc == 8 { return "doctype root mismatch"; } return markup::message(rc); }
 fn spaces(s: const u8[:], p: i64&) -> bool { let a = p; markup::skip(s, p); return p > a; }
 fn take(s: const u8[:], p: i64&, token: const u8[:]) -> bool { if !starts_with(s[p..], token) { return false; } p += token.len; return true; }
 fn occurrence(s: const u8[:], p: i64&) { if p < s.len && (s[p] == 63 || s[p] == 43 || s[p] == 42) { p += 1; } }
