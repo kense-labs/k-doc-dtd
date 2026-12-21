@@ -14,4 +14,15 @@ fn main() {
         let ok = if valid { out.len == 2 && out[0].body == first && out[0].stop == end && out[1].name == key } else { out.len == 0 && (if depth > limit { rc == 5 && off == first + limit } else if dup { rc == 6 && off == key } else if limit == 0 { rc == 5 } else { rc == 8 && off == root }) };
         law(k, valid, rc == 0, ok); k += 1;
     } } } }
+    let sample = "<!DOCTYPE r [<!ELEMENT r (a)><!ENTITY e 'v'>]><r><a/></r>";
+    var decls: doc_dtd::Declaration[>..] = []; var soff = 0;
+    let rc2 = doc_dtd::read_declarations(sample, 4, decls, soff);
+    let post2 = rc2 == 0
+        && doc_dtd::decl_name(sample, decls[0]) == "r"
+        && doc_dtd::decl_body(sample, decls[0]) == "(a)"
+        && doc_dtd::find_declaration(sample, decls, 2, "e") == 1
+        && doc_dtd::count_by_kind(decls, 1) == 1
+        && doc_dtd::count_by_kind(decls, 2) == 1
+        && doc_dtd::is_valid_dtd(sample, 4);
+    law(k, true, rc2 == 0, post2);
 }

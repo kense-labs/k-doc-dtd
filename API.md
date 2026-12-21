@@ -3,8 +3,13 @@
 建议导入名为 `doc_dtd`。以下为讨论用伪签名，未承诺 K ABI。
 
 ```text
-read_declarations(input, options) -> Result
-dtd_diagnostic(error) -> Diagnostic
+read_declarations(s, limit, out, offset) -> i64
+decl_name(s, d) -> const u8[:]
+decl_body(s, d) -> const u8[:]
+find_declaration(s, decls, kind, name) -> i64
+count_by_kind(decls, kind) -> i64
+is_valid_dtd(s, limit) -> bool
+dtd_diagnostic(rc) -> const u8[:]
 ```
 
 | 契约 | 含义 |

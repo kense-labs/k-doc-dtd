@@ -2,6 +2,11 @@
 
 All notable changes to `k-doc-dtd` follow [SemVer 2.0.0](https://semver.org/) and the K ecosystem versioning policy.
 
+## [0.3.0] - 2026-12-22
+
+### Added
+- Added `decl_name`, `decl_body`, `find_declaration`, `count_by_kind`, and `is_valid_dtd` public APIs with E2E tests and verification model coverage.
+
 ## [0.2.2] - 2026-12-21
 
 ### Performance & Verification

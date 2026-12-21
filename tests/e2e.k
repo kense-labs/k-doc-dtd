@@ -13,5 +13,11 @@ fn main() {
     assert(doc_dtd::read_declarations("<!DOCTYPE a><a>&bad;</a>", 4, d2, off) == 4);
     assert(doc_dtd::read_declarations("<!DOCTYPE a><a>\xff</a>", 4, d2, off) != 0);
     for rc in 10 { assert(doc_dtd::dtd_diagnostic(rc).len > 0); }
+    assert(doc_dtd::decl_name(src, out[0]) == "feed" && doc_dtd::decl_body(src, out[0]) == "(title,(item|entry)*)");
+    assert(doc_dtd::find_declaration(src, out, 1, "title") == 1);
+    assert(doc_dtd::find_declaration(src, out, 2, "logo") == 2);
+    assert(doc_dtd::find_declaration(src, out, 1, "missing") == -1);
+    assert(doc_dtd::count_by_kind(out, 1) == 2 && doc_dtd::count_by_kind(out, 2) == 1);
+    assert(doc_dtd::is_valid_dtd(src, 4) && !doc_dtd::is_valid_dtd("<!DOCTYPE a><a></b>", 2));
     var other: doc_dtd::Declaration[>..] = []; assert(doc_dtd::read_declarations(src, 4, other, off) == 0 && other[1].name == out[1].name); print("E2E OK");
 }

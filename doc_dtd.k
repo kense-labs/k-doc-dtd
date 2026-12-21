@@ -4,9 +4,9 @@ import .internal.markup;
 import .internal.text_utf8;
 struct Declaration { kind: i64, name: i64, end_name: i64, body: i64, stop: i64 }
 inline fn dtd_diagnostic(rc: i64) -> const u8[:] { if rc == 6 { return "duplicate declaration"; } if rc == 7 { return "unsupported DTD construct"; } if rc == 8 { return "doctype root mismatch"; } return markup::message(rc); }
-fn spaces(s: const u8[:], p: i64&) -> bool { let a = p; markup::skip(s, p); return p > a; }
-fn take(s: const u8[:], p: i64&, token: const u8[:]) -> bool { if !starts_with(s[p..], token) { return false; } p += token.len; return true; }
-fn occurrence(s: const u8[:], p: i64&) { if p < s.len && (s[p] == 63 || s[p] == 43 || s[p] == 42) { p += 1; } }
+inline fn spaces(s: const u8[:], p: i64&) -> bool { let a = p; markup::skip(s, p); return p > a; }
+inline fn take(s: const u8[:], p: i64&, token: const u8[:]) -> bool { if !starts_with(s[p..], token) { return false; } p += token.len; return true; }
+inline fn occurrence(s: const u8[:], p: i64&) { if p < s.len && (s[p] == 63 || s[p] == 43 || s[p] == 42) { p += 1; } }
 recursive fn group(s: const u8[:], p: i64&, budget: i64, top: bool) -> i64 {
     if budget <= 0 { return 5; } if !take(s, p, "(") { return 1; } markup::skip(s, p);
     if top && take(s, p, "#PCDATA") {
@@ -62,4 +62,25 @@ fn read_declarations(s: const u8[:], limit: i64, out: Declaration[>..]&, offset:
     let err = markup::parse(doc, limit, nodes, attrs, events, data, pos); offset = base + pos; if err != 0 { return err; }
     if markup::name(doc, nodes[0]) != name { offset = base + nodes[0].start; return 8; }
     out.append(pending); return 0;
+}
+inline fn decl_name(s: const u8[:], d: Declaration) -> const u8[:] {
+    return if d.name >= 0 && d.name <= d.end_name && d.end_name <= s.len { s[d.name..d.end_name] } else { "" };
+}
+inline fn decl_body(s: const u8[:], d: Declaration) -> const u8[:] {
+    return if d.body >= 0 && d.body <= d.stop && d.stop <= s.len { s[d.body..d.stop] } else { "" };
+}
+inline fn find_declaration(s: const u8[:], decls: const Declaration[:], kind: i64, name: const u8[:]) -> i64 {
+    for d, i in decls {
+        if (kind == 0 || d.kind == kind) && decl_name(s, d) == name { return i; }
+    }
+    return -1;
+}
+inline fn count_by_kind(decls: const Declaration[:], kind: i64) -> i64 {
+    var n = 0;
+    for d in decls { if d.kind == kind { n += 1; } }
+    return n;
+}
+inline fn is_valid_dtd(s: const u8[:], limit: i64) -> bool {
+    var out: Declaration[>..] = []; var off = 0;
+    return read_declarations(s, limit, out, off) == 0;
 }
