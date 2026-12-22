@@ -1,19 +1,19 @@
 # 有限域契约验证
 
-- 实现提交 `a0912274df993deee2c334579908227bda22c2e2`，工具 `k v0.8.5 (runtime 05df1a2ae2ee)`
+- 实现提交 `0624e8aaad9a75e025a3cdbb5871bea9ab0ef5d5`，工具 `k v0.8.5 (runtime 05df1a2ae2ee)`
 - [端到端程序](../tests/e2e.k) 通过。验证范围为读取 https://www.w3.org/TR/xml/ 内部子集中的 ELEMENT 和简单内部 ENTITY 声明，返回名称及原始内容范围，检查分组、重复声明、根名和文档闭合。分组上限取调用预算与 128 的较小值。拒绝外部标识符、参数实体和其他声明，不展开自定义实体，不做内容有效性验证。
-- [独立判据及枚举](model.k) 生成 100 个观察值，期望为真的有 14 个，为假的有 86 个。
+- [独立判据及枚举](model.k) 生成 101 个观察值，期望为真的有 15 个，为假的有 86 个。
 - 输入边界为五种分组深度、五档预算、重复声明与根名错配开关，核对错误优先级、精确位置、声明范围和失败保留。另测序列与选择嵌套、混用分隔符、转义文本、空输入、外部声明拒绝及重放。
-- 契约文件 SHA-256 为 `34a9434907d1f5ca89f261b7d6d92da1a1b0ced0496d63e74f1e8c72c7818738`。
+- 契约文件 SHA-256 为 `e02a7915ef21e53b495edb62991592311e1aa0ddb5f34e37b77cd833328b179f`。
 
 ## 结果
 
 ```text
-states: 199 generated, 100 distinct, 0 left on queue, depth 2
-actions (times enabled): Done=99 Evaluate=99
-VERDICT: PASS
 states: 201 generated, 101 distinct, 0 left on queue, depth 2
 actions (times enabled): Done=100 Evaluate=100
+VERDICT: PASS
+states: 203 generated, 102 distinct, 0 left on queue, depth 2
+actions (times enabled): Done=101 Evaluate=101
 VERDICT: PASS
 ```
 
